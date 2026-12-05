@@ -16,7 +16,7 @@ budget:'الموازنة',actual:'الفعلي',diff:'الفرق',diffp:'الف�
 periods:'الفترات',lang:'English',rows:'بند',cols:'فترة',forecast:'التوقع',history:'الفعلي',privacy:'بياناتك تبقى في متصفحك ولا تُرفع لأي خادم.',
 none:'لا يوجد ملف موازنة بعد. يمكنك استخدام تبويب الموازنة لإنشاء واحدة ثم تصديرها.',useBud:'استخدم الموازنة المُنشأة كمقارنة',hasbud:'تم تحميل موازنة',
 cmp:'مقارنة الفترات الأخيرة بالموازنة',lastN:'آخر فترات للمقارنة',sel:'اختر البند',
-tb:'ميزان المراجعة',bs:'القوائم والنسب',pdf:'تحميل PDF',xall:'تصدير مصنف التحليل',account:'الحساب',debit:'مدين',credit:'دائن',acctype:'التصنيف',
+tb:'ميزان المراجعة',bs:'القوائم والنسب',pdf:'تحميل PDF',xall:'تصدير مصنف التحليل',xf:'إكسل بمعادلات حية',account:'الحساب',debit:'مدين',credit:'دائن',acctype:'التصنيف',
 balanced:'الميزان متوازن',notbal:'الميزان غير متوازن',tbhint:'الصف: اسم الحساب ثم عمود المدين ثم عمود الدائن (أو عمود رصيد واحد، الموجب مدين والسالب دائن). التصنيف يُخمّن تلقائياً ويمكنك تعديله.',
 tbfile:'ارفع ميزان المراجعة',tbsample:'ميزان تجريبي',ca:'أصول متداولة',nca:'أصول ثابتة',cl:'خصوم متداولة',ncl:'خصوم طويلة الأجل',eq:'حقوق الملكية',rev:'إيرادات',cogs:'تكلفة المبيعات',opx:'مصروفات',
 assets:'إجمالي الأصول',liabs:'إجمالي الخصوم',equity:'حقوق الملكية',ni:'صافي الربح',gp:'مجمل الربح',wc:'رأس المال العامل',cr:'نسبة التداول',qr:'النسبة السريعة',de:'الخصوم إلى الملكية',er:'نسبة الملكية',gm:'هامش مجمل الربح',nm:'هامش صافي الربح',roa:'العائد على الأصول',roe:'العائد على الملكية',
@@ -31,7 +31,7 @@ budget:'Budget',actual:'Actual',diff:'Variance',diffp:'Variance %',stat:'Status'
 periods:'Periods',lang:'العربية',rows:'items',cols:'periods',forecast:'Forecast',history:'Actual',privacy:'Your data stays in your browser and is never uploaded to a server.',
 none:'No budget file yet. Use the Budget tab to generate one and export it.',useBud:'Use generated budget as comparison',hasbud:'Budget loaded',
 cmp:'Compare latest periods to budget',lastN:'Latest periods to compare',sel:'Select item',
-tb:'Trial balance',bs:'Statements & ratios',pdf:'Download PDF',xall:'Export analysis workbook',account:'Account',debit:'Debit',credit:'Credit',acctype:'Class',
+tb:'Trial balance',bs:'Statements & ratios',pdf:'Download PDF',xall:'Export analysis workbook',xf:'Excel with live formulas',account:'Account',debit:'Debit',credit:'Credit',acctype:'Class',
 balanced:'Trial balance is balanced',notbal:'Trial balance is NOT balanced',tbhint:'Each row: account name, then Debit column, then Credit column (or one balance column: positive = debit, negative = credit). Classes are guessed automatically and you can change them.',
 tbfile:'Upload trial balance',tbsample:'Sample trial balance',ca:'Current assets',nca:'Fixed assets',cl:'Current liabilities',ncl:'Long-term liabilities',eq:'Equity',rev:'Revenue',cogs:'Cost of sales',opx:'Expenses',
 assets:'Total assets',liabs:'Total liabilities',equity:'Equity',ni:'Net income',gp:'Gross profit',wc:'Working capital',cr:'Current ratio',qr:'Quick ratio',de:'Debt to equity',er:'Equity ratio',gm:'Gross margin',nm:'Net margin',roa:'Return on assets',roe:'Return on equity',
@@ -112,7 +112,7 @@ function varTable(){const d=S.data,b=S.budget;const L=Math.min(d.periods.length,
  if(!rows.length)return `<div class="card note">${t('none')}</div>`;
  return `<div class="card"><canvas id="c1"></canvas></div><div class="card scroll"><table><tr><th>${t('item')}</th><th>${t('actual')}</th><th>${t('budget')}</th><th>${t('diff')}</th><th>${t('diffp')}</th><th>${t('stat')}</th></tr>${rows.map(r=>`<tr><td>${r.l}</td><td>${fmt(r.a)}</td><td>${fmt(r.bu)}</td><td>${fmt(r.diff)}</td><td>${r.p.toFixed(1)}%</td><td class="${r.fav?'fav':'unf'}">${r.fav?t('fav'):t('unf')}</td></tr>`).join('')}</table></div>`}
 function varChart(){const d=S.data,b=S.budget;if(!b)return;const L=Math.min(d.periods.length,b.periods.length);const rows=d.rows.filter(r=>b.rows.find(x=>x.label===r.label));
- chart('c1',{type:'bar',data:{labels:rows.map(r=>r.label),datasets:[{label:t('actual'),data:rows.map(r=>r.vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#0f5c4d'},{label:t('budget'),data:rows.map(r=>b.rows.find(x=>x.label===r.label).vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#e0a526'}]}})}
+ chart('c1',{type:'bar',data:{labels:rows.map(r=>r.label),datasets:[{label:t('actual'),data:rows.map(r=>r.vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#14285a'},{label:t('budget'),data:rows.map(r=>b.rows.find(x=>x.label===r.label).vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#d4a72c'}]}})}
 
 function fcData(){const s=S.fs,v=series(S.item);const f=forecast(v,s.method,s.n).map(x=>x*scenMul[s.scen]);return {v,f}}
 
@@ -153,14 +153,14 @@ views.bs=function(){if(!S.tb)return `<div class="card">${t('notb')}</div>`;const
  <tr><td>${t('cl')}</td><td>${fmt(c.cl)}</td></tr><tr><td>${t('ncl')}</td><td>${fmt(c.ncl)}</td></tr><tr><th>${t('liabs')}</th><th>${fmt(c.liabs)}</th></tr><tr><td>${t('eq')}</td><td>${fmt(c.eq)}</td></tr><tr><td>${t('ni')}</td><td>${fmt(c.ni)}</td></tr><tr><th>${t('equity')}</th><th>${fmt(c.equityTotal)}</th></tr></table>
  <p class="note ${ok?'fav':'unf'}">${t('check')}: ${fmt(c.chk)}</p></div>
  <div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="row"><button class="btn pri" id="bsx">${t('opx')}</button></div>`};
-const PAL=['#0f5c4d','#e0a526','#3b6ea5','#b3261e','#7a4fa3','#2e9e6f','#d9772b','#5b6b67','#1b7f3b','#a0522d'];
+const PAL=['#14285a','#d4a72c','#3b6ea5','#8c6d1f','#5b6b8f','#b3261e','#2e9e6f','#7a4fa3','#5b6b67','#a0522d'];
 function wireExtra(){const $=id=>document.getElementById(id);
  if(S.tab==='fz'){document.querySelectorAll('.fzi').forEach(i=>i.oninput=e=>{S.fz[e.target.dataset.k]=e.target.value;fzRender()});$('fzt').onchange=e=>{S.fz.type=e.target.value;Object.assign(S.fz,ACT[e.target.value].p,{tgt:Math.round(ACT[e.target.value].p.cap*0.6)});render()};fzRender()}
  if(S.tab==='tb'){$('tbs').onclick=()=>{S.tb=sampleTB();render()};$('tbf').onchange=async e=>{try{const f=e.target.files[0];let grid;if(/\.pdf$/i.test(f.name)){const d=await parsePDF(await f.arrayBuffer());grid=d?d.rows.map(r=>[r.label,...r.vals]):null}else{const wb=XLSX.read(await f.arrayBuffer());grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}
    const tb=grid&&tbFromGrid(grid);if(!tb){alert(S.lang==='ar'?'ما قدرت أقرأ ميزان من الملف':'Could not read a trial balance from this file');return}S.tb=tb;render()}catch(er){alert(er.message)}};
   if(S.tb){document.querySelectorAll('.tys').forEach(sel=>sel.onchange=e=>{S.tb.rows[+e.target.dataset.i].type=e.target.value;render()});
    const by={};TY.forEach(k=>by[k]={d:0,c:0});S.tb.rows.forEach(r=>{by[r.type].d+=r.d;by[r.type].c+=r.c});
-   chart('c1',{type:'bar',data:{labels:TY.map(t),datasets:[{label:t('debit'),data:TY.map(k=>by[k].d),backgroundColor:'#0f5c4d'},{label:t('credit'),data:TY.map(k=>by[k].c),backgroundColor:'#e0a526'}]}});
+   chart('c1',{type:'bar',data:{labels:TY.map(t),datasets:[{label:t('debit'),data:TY.map(k=>by[k].d),backgroundColor:'#14285a'},{label:t('credit'),data:TY.map(k=>by[k].c),backgroundColor:'#d4a72c'}]}});
    $('tbx').onclick=()=>exportXlsx([[t('account'),t('acctype'),t('debit'),t('credit')],...S.tb.rows.map(r=>[r.label,t(r.type),r.d,r.c])],'trial-balance')}}
  if(S.tab==='bs'&&S.tb){const c=tbCalc();
   chart('c1',{type:'doughnut',data:{labels:[t('ca'),t('nca')],datasets:[{data:[c.ca,c.nca],backgroundColor:PAL}]},options:{plugins:{title:{display:true,text:t('assets')}}}});
@@ -218,8 +218,75 @@ function fzRender(){const c=fzCalc();const el=document.getElementById('fzr');if(
  <div class="card ${c.ok?'fav':'unf'}"><b>${fl('verdict')}: ${c.ok?fl('good'):fl('bad')}</b></div>
  <div class="card scroll"><table><tr><th>${fl('yr')}</th>${c.yrs.map(y=>`<th>${y.y}</th>`).join('')}</tr>${[['u','u'],['rev','rev'],['vcost','vcst'],['fcost','fc'],['np','np'],['cum','cum']].map(([l,k])=>`<tr><td>${fl(l)}</td>${c.yrs.map(y=>`<td>${fmt(y[k])}</td>`).join('')}</tr>`).join('')}</table></div>
  <div class="card"><canvas id="c1"></canvas></div><p class="note">${fl('note')}</p><div class="row"><button class="btn pri" id="fzx">${t('exp')}</button></div>`;
- chart('c1',{type:'bar',data:{labels:c.yrs.map(y=>fl('yr')+' '+y.y),datasets:[{label:fl('np'),data:c.yrs.map(y=>Math.round(y.np)),backgroundColor:'#0f5c4d'},{type:'line',label:fl('cum'),data:c.yrs.map(y=>Math.round(y.cum)),borderColor:'#e0a526'}]}});
+ chart('c1',{type:'bar',data:{labels:c.yrs.map(y=>fl('yr')+' '+y.y),datasets:[{label:fl('np'),data:c.yrs.map(y=>Math.round(y.np)),backgroundColor:'#14285a'},{type:'line',label:fl('cum'),data:c.yrs.map(y=>Math.round(y.cum)),borderColor:'#d4a72c'}]}});
  document.getElementById('fzx').onclick=()=>{const zz=c.z;const L=['cap','hc','sal','rent','oth','price','vc','units','gr','inf','tax','disc','tgt'];exportXlsx([[fl('act'),zz.act],[fl('type'),ACT[zz.type][S.lang]],...L.map(k=>[fl(k),+zz[k]]),[],[fl('p1'),c.yrs[0].np],[fl('p5'),c.yrs.reduce((a,y)=>a+y.np,0)],[fl('beu'),c.beu],[fl('ber'),c.ber],[fl('bem'),c.bem],[fl('roi'),c.roi],[fl('npv'),c.npv],[fl('irr'),c.irr],[fl('tp'),c.tp],[],[fl('yr'),1,2,3,4,5],...[['u','u'],['rev','rev'],['vcost','vcst'],['fcost','fc'],['np','np'],['cum','cum']].map(([l,k])=>[fl(l),...c.yrs.map(y=>Math.round(y[k]))])],'feasibility')}}
+// ---- live Excel workbook with real formulas
+function mkSheet(){const ws={};let mr=0,mc=0;return {ws,set(r,c,val,f){const cell={};if(typeof val==='number'){cell.t='n';cell.v=val}else if(val!=null){cell.t='s';cell.v=String(val)}if(f){cell.f=f;if(val==null)cell.t='n'}ws[XLSX.utils.encode_cell({r,c})]=cell;mr=Math.max(mr,r);mc=Math.max(mc,c)},
+ row(r,arr){arr.forEach((v,i)=>{if(v!==undefined&&v!==null)this.set(r,i,v)})},done(){ws['!ref']=XLSX.utils.encode_range({s:{r:0,c:0},e:{r:mr,c:mc}});ws['!cols']=[{wch:38},...Array.from({length:mc},()=>({wch:16}))];return ws}}}
+function exportFormulas(){const ar=S.lang==='ar';const L=(a,e)=>ar?a:e;const wb=XLSX.utils.book_new();const col=XLSX.utils.encode_col;
+ const d=S.data||sample();const nP=d.periods.length,nI=d.rows.length;const last=col(nP);const iR=nI+3;
+ const rd=r=>`Data!B${r}:${last}${r}`;
+ const rm=mkSheet();[L('النخبة بلان - مصنف تحليل بالمعادلات','Elite Plan - live formula workbook'),'',L('كل الحسابات في هذا الملف معادلات حقيقية. غيّر الخلايا المدخلة وستتحدث كل الأوراق.','Every calculation in this file is a real formula. Change the input cells and every sheet updates.'),
+  L('الخلايا المدخلة: ورقة Data (الأرقام)، Analysis العمود B (Revenue أو Cost)، Forecast الخلية B1 (معامل السيناريو)، Budget الخلية B1 (نسبة النمو %)، TrialBalance (الحساب والتصنيف ومدين ودائن)، Feasibility العمود B.','Input cells: Data sheet (numbers), Analysis column B (Revenue or Cost), Forecast cell B1 (scenario multiplier), Budget cell B1 (growth %), TrialBalance (account, class, debit, credit), Feasibility column B.'),
+  L('تصنيفات ميزان المراجعة: ca أصول متداولة، nca أصول ثابتة، cl خصوم متداولة، ncl خصوم طويلة، eq حقوق ملكية، rev إيرادات، cogs تكلفة مبيعات، opx مصروفات.','Trial balance classes: ca current assets, nca fixed assets, cl current liabilities, ncl long-term liabilities, eq equity, rev revenue, cogs cost of sales, opx expenses.'),
+  L('للتعلم: اضغط أي خلية حسابية لترى المعادلة في شريط الصيغة.','To learn: click any calculated cell to see its formula in the formula bar.'),L('أرقام تقديرية وليست استشارة مالية.','Estimates only, not financial advice.')].forEach((x,i)=>rm.set(i,0,x));XLSX.utils.book_append_sheet(wb,rm.done(),'ReadMe');
+ const da=mkSheet();da.set(0,0,L('البند','Item'));d.periods.forEach((p,j)=>da.set(0,j+1,String(p)));d.rows.forEach((r,i)=>{da.set(i+1,0,r.label);r.vals.forEach((v,j)=>da.set(i+1,j+1,v))});
+ da.set(iR-1,0,L('رقم الفترة','Period #'));for(let j=0;j<nP;j++)da.set(iR-1,j+1,j+1);XLSX.utils.book_append_sheet(wb,da.done(),'Data');
+ const an=mkSheet();an.row(0,[L('البند','Item'),L('النوع (Revenue/Cost)','Type (Revenue/Cost)'),L('الإجمالي','Total'),L('المتوسط','Average'),L('النمو (أول إلى آخر)','Growth (first to last)'),L('حصة من الإجمالي','Share of total'),L('أعلى فترة','Peak period')]);
+ d.rows.forEach((r,i)=>{const x=i+2;an.set(i+1,0,null,`Data!A${x}`);an.set(i+1,1,/cost|cogs|expense|salar|rent|market|تكلف|مصروف|رواتب|إيجار|تسويق/i.test(r.label)?'Cost':'Revenue');
+  an.set(i+1,2,null,`SUM(${rd(x)})`);an.set(i+1,3,null,`AVERAGE(${rd(x)})`);an.set(i+1,4,null,`IF(Data!B${x}=0,0,(Data!${last}${x}-Data!B${x})/ABS(Data!B${x}))`);
+  an.set(i+1,5,null,`IF(SUM(C$2:C$${nI+1})=0,0,C${x}/SUM(C$2:C$${nI+1}))`);an.set(i+1,6,null,`INDEX(Data!$B$1:$${last}$1,MATCH(MAX(${rd(x)}),${rd(x)},0))`)});
+ an.set(nI+1,0,L('الإجمالي','Total'));an.set(nI+1,2,null,`SUM(C2:C${nI+1})`);an.set(nI+2,0,L('الصافي (إيرادات - تكاليف)','Net (Revenue - Cost)'));an.set(nI+2,2,null,`SUMIF(B2:B${nI+1},"Revenue",C2:C${nI+1})-SUMIF(B2:B${nI+1},"Cost",C2:C${nI+1})`);XLSX.utils.book_append_sheet(wb,an.done(),'Analysis');
+ const H=6;const fc=mkSheet();fc.set(0,0,L('معامل السيناريو (1 أساسي، 1.1 متفائل، 0.9 متشائم)','Scenario multiplier (1 base, 1.1 best, 0.9 worst)'));fc.set(0,1,1);
+ fc.set(2,0,L('اتجاه خطي (يتأثر بمعامل السيناريو)','Linear trend (uses scenario multiplier)'));fc.set(3,0,L('البند','Item'));for(let k=0;k<H;k++)fc.set(3,k+1,'F'+(k+1));
+ d.rows.forEach((r,i)=>{const x=i+2;fc.set(4+i,0,null,`Data!A${x}`);for(let k=0;k<H;k++)fc.set(4+i,k+1,null,`$B$1*FORECAST(${nP+k+1},${rd(x)},Data!$B$${iR}:$${last}$${iR})`)});
+ const m0=4+nI+2;fc.set(m0-1,0,L('متوسط متحرك 3 فترات (بدون سيناريو)','3-period moving average (no scenario)'));fc.set(m0,0,L('البند','Item'));for(let k=0;k<H;k++)fc.set(m0,k+1,'F'+(k+1));
+ d.rows.forEach((r,i)=>{const x=i+2,rr=m0+1+i;fc.set(rr,0,null,`Data!A${x}`);const w=Math.min(3,nP);
+  for(let k=0;k<H;k++){const parts=[];for(let q=w;q>=1;q--){const idx=k-q;if(idx<0)parts.push(`Data!${col(nP+idx+1)}${x}`);else parts.push(`${col(idx+1)}${rr+1}`)}fc.set(rr,k+1,null,`AVERAGE(${parts.join(',')})`)}});
+ XLSX.utils.book_append_sheet(wb,fc.done(),'Forecast');
+ const bu=mkSheet();bu.set(0,0,L('نسبة النمو % على الفعلي','Growth % over actual'));bu.set(0,1,S.bs?(+S.bs.g||5):5);bu.set(2,0,L('البند','Item'));d.periods.forEach((p,j)=>bu.set(2,j+1,'B-'+p));
+ d.rows.forEach((r,i)=>{const x=i+2;bu.set(3+i,0,null,`Data!A${x}`);for(let j=0;j<nP;j++)bu.set(3+i,j+1,null,`Data!${col(j+1)}${x}*(1+$B$1/100)`)});
+ bu.set(3+nI,0,L('الإجمالي','Total'));for(let j=0;j<nP;j++)bu.set(3+nI,j+1,null,`SUM(${col(j+1)}4:${col(j+1)}${3+nI})`);XLSX.utils.book_append_sheet(wb,bu.done(),'Budget');
+ const va=mkSheet();va.row(0,[L('البند','Item'),L('الفعلي','Actual'),L('الموازنة','Budget'),L('الفرق','Variance'),L('الفرق (نسبة)','Variance ratio'),L('الحالة','Status')]);
+ d.rows.forEach((r,i)=>{const x=i+2,bx=i+4,y=i+2;va.set(i+1,0,null,`Data!A${x}`);va.set(i+1,1,null,`SUM(${rd(x)})`);va.set(i+1,2,null,`SUM(Budget!B${bx}:${last}${bx})`);va.set(i+1,3,null,`B${y}-C${y}`);va.set(i+1,4,null,`IF(C${y}=0,0,D${y}/ABS(C${y}))`);
+  va.set(i+1,5,null,`IF(Analysis!B${x}="Cost",IF(D${y}<=0,"Favorable","Unfavorable"),IF(D${y}>=0,"Favorable","Unfavorable"))`)});XLSX.utils.book_append_sheet(wb,va.done(),'Variance');
+ const tb=(S.tb||sampleTB()).rows;const nT=tb.length;const tw=mkSheet();tw.row(0,[L('الحساب','Account'),L('التصنيف','Class'),L('مدين','Debit'),L('دائن','Credit')]);
+ tb.forEach((r,i)=>{tw.set(i+1,0,r.label);tw.set(i+1,1,r.type);tw.set(i+1,2,r.d);tw.set(i+1,3,r.c)});
+ tw.set(nT+1,0,L('الإجمالي','Total'));tw.set(nT+1,2,null,`SUM(C2:C${nT+1})`);tw.set(nT+1,3,null,`SUM(D2:D${nT+1})`);tw.set(nT+2,0,L('فحص التوازن','Balance check'));tw.set(nT+2,1,null,`IF(ROUND(C${nT+2}-D${nT+2},2)=0,"Balanced","NOT balanced")`);XLSX.utils.book_append_sheet(wb,tw.done(),'TrialBalance');
+ const cls=`TrialBalance!$B$2:$B$${nT+1}`,dd=`TrialBalance!$C$2:$C$${nT+1}`,cc=`TrialBalance!$D$2:$D$${nT+1}`,nm=`TrialBalance!$A$2:$A$${nT+1}`;
+ const dr=k=>`SUMIF(${cls},"${k}",${dd})-SUMIF(${cls},"${k}",${cc})`,cr=k=>`SUMIF(${cls},"${k}",${cc})-SUMIF(${cls},"${k}",${dd})`;
+ const inv=`SUMIF(${nm},"*inventory*",${dd})-SUMIF(${nm},"*inventory*",${cc})+SUMIF(${nm},"*مخزون*",${dd})-SUMIF(${nm},"*مخزون*",${cc})`;
+ const st=mkSheet();[[L('الإيرادات','Revenue'),cr('rev')],[L('تكلفة المبيعات','Cost of sales'),dr('cogs')],[L('مجمل الربح','Gross profit'),'B2-B3'],[L('المصروفات','Expenses'),dr('opx')],[L('صافي الربح','Net income'),'B4-B5'],['',''],
+  [L('أصول متداولة','Current assets'),dr('ca')],[L('أصول ثابتة','Fixed assets'),dr('nca')],[L('إجمالي الأصول','Total assets'),'B8+B9'],[L('خصوم متداولة','Current liabilities'),cr('cl')],[L('خصوم طويلة الأجل','Long-term liabilities'),cr('ncl')],[L('إجمالي الخصوم','Total liabilities'),'B11+B12'],
+  [L('حقوق الملكية (رأس المال والاحتياطي)','Equity (capital and reserves)'),cr('eq')],[L('حقوق الملكية شاملة صافي الربح','Equity incl. net income'),'B14+B6'],[L('فحص: الأصول - الخصوم - الملكية (يجب 0)','Check: Assets - Liabilities - Equity (should be 0)'),'B10-B13-B15'],['',''],
+  [L('النسب','Ratios'),''],[L('نسبة التداول','Current ratio'),'IF(B11=0,"",B8/B11)'],[L('النسبة السريعة','Quick ratio'),`IF(B11=0,"",(B8-(${inv}))/B11)`],[L('رأس المال العامل','Working capital'),'B8-B11'],[L('الخصوم إلى الملكية','Debt to equity'),'IF(B15=0,"",B13/B15)'],
+  [L('نسبة الملكية %','Equity ratio %'),'IF(B10=0,"",B15/B10*100)'],[L('هامش مجمل الربح %','Gross margin %'),'IF(B2=0,"",B4/B2*100)'],[L('هامش صافي الربح %','Net margin %'),'IF(B2=0,"",B6/B2*100)'],[L('العائد على الأصول %','Return on assets %'),'IF(B10=0,"",B6/B10*100)'],[L('العائد على الملكية %','Return on equity %'),'IF(B15=0,"",B6/B15*100)']].forEach((r,i)=>{if(r[0])st.set(i+1,0,r[0]);if(r[1])st.set(i+1,1,null,r[1])});
+ XLSX.utils.book_append_sheet(wb,st.done(),'Statements');
+ const z=S.fz||{...FZD};const A=ACT[z.type]||ACT.trade;const fz=mkSheet();
+ const inp=[['type',L('نوع النشاط','Activity type'),A[S.lang]],['cap',fl('cap'),+z.cap],['hc',fl('hc'),+z.hc],['sal',fl('sal'),+z.sal],['rent',fl('rent'),+z.rent],['oth',fl('oth'),+z.oth],['price',fl('price'),+z.price],['vc',fl('vc'),+z.vc],['units',fl('units'),+z.units],['gr',fl('gr'),+z.gr],['inf',fl('inf'),+z.inf],['tax',fl('tax'),+z.tax],['disc',fl('disc'),+z.disc],['tgt',fl('tgt'),+z.tgt]];
+ fz.set(0,0,L('دراسة الجدوى (خلايا العمود B مدخلات)','Feasibility study (column B cells are inputs)'));inp.forEach((r,i)=>{fz.set(i+1,0,r[1]);fz.set(i+1,1,r[2]);if(i>0)fz.set(i+1,2,fl('h_'+r[0]))});
+ const R=(row,label,f)=>{fz.set(row-1,0,label);if(f)fz.set(row-1,1,null,f)};
+ R(17,L('التكاليف الثابتة الشهرية','Monthly fixed costs'),'B4*B5+B6+B7');R(18,fl('cm'),'B8-B9');R(19,fl('beu'),'IF(B18>0,B17/B18,"n/a")');R(20,fl('ber'),'IF(ISNUMBER(B19),B19*B8,"n/a")');
+ fz.set(21,0,fl('yr'));for(let y=0;y<5;y++)fz.set(21,y+1,y+1);
+ const Y=(row,label,fn)=>{fz.set(row-1,0,label);for(let y=0;y<5;y++){const c=col(y+1),p=col(y);fz.set(row-1,y+1,null,fn(c,p,y))}};
+ Y(23,fl('u'),c=>`$B$10*12*(1+$B$11/100)^(${c}$22-1)`);Y(24,fl('rev'),c=>`${c}23*$B$8`);Y(25,fl('vcost'),c=>`${c}23*$B$9`);Y(26,fl('fcost'),c=>`$B$17*12*(1+$B$12/100)^(${c}$22-1)`);
+ Y(27,L('الربح قبل الضريبة','Profit before tax'),c=>`${c}24-${c}25-${c}26`);Y(28,fl('np'),c=>`${c}27-MAX(0,${c}27)*$B$13/100`);Y(29,fl('cum'),(c,p,y)=>y===0?`-$B$3+${c}28`:`${p}29+${c}28`);
+ fz.set(29,0,L('التدفق النقدي (رأس المال ثم الأرباح)','Cash flow (capital, then profits)'));fz.set(29,1,null,'-B3');for(let y=0;y<5;y++)fz.set(29,y+2,null,`${col(y+1)}28`);
+ R(32,fl('bem'),'IF(B29>=0,12*B3/B28,IF(C29>=0,12+12*(-B29)/C28,IF(D29>=0,24+12*(-C29)/D28,IF(E29>=0,36+12*(-D29)/E28,IF(F29>=0,48+12*(-E29)/F28,"Not recovered")))))');
+ R(33,fl('roi'),'AVERAGE(B28:F28)/B3*100');R(34,fl('npv'),'NPV(B14/100,B28:F28)-B3');R(35,fl('irr'),'IFERROR(IRR(B30:G30)*100,"n/a")');R(36,fl('tp'),'IF(B10=0,"",B9+(B17*12+B15/(1-B13/100))/(B10*12))');
+ R(37,fl('p1'),'B28');R(38,fl('p5'),'SUM(B28:F28)');R(39,fl('verdict'),'IF(AND(ISNUMBER(B32),B34>0),"Feasible","Not feasible")');
+ XLSX.utils.book_append_sheet(wb,fz.done(),'Feasibility');
+ wb.Workbook={CalcPr:{fullCalcOnLoad:true}};XLSX.writeFile(wb,'elite-plan-formulas.xlsx')}
+
+
+// ---- standards reference (links only, official source)
+const STD=[['IFRS 9','Financial Instruments','ifrs-9-financial-instruments'],['IFRS 15','Revenue from Contracts with Customers','ifrs-15-revenue-from-contracts-with-customers'],['IFRS 16','Leases','ifrs-16-leases'],['IFRS 18','Presentation and Disclosure in Financial Statements','ifrs-18-presentation-and-disclosure-in-financial-statements'],['IAS 1','Presentation of Financial Statements','ias-1-presentation-of-financial-statements'],['IAS 2','Inventories','ias-2-inventories'],['IAS 7','Statement of Cash Flows','ias-7-statement-of-cash-flows'],['IAS 8','Basis of Preparation of Financial Statements','ias-8-accounting-policies-changes-in-accounting-estimates-and-errors'],['IAS 10','Events after the Reporting Period','ias-10-events-after-the-reporting-period'],['IAS 12','Income Taxes','ias-12-income-taxes'],['IAS 16','Property, Plant and Equipment','ias-16-property-plant-and-equipment'],['IAS 19','Employee Benefits','ias-19-employee-benefits'],['IAS 21','The Effects of Changes in Foreign Exchange Rates','ias-21-the-effects-of-changes-in-foreign-exchange-rates'],['IAS 36','Impairment of Assets','ias-36-impairment-of-assets'],['IAS 37','Provisions, Contingent Liabilities and Contingent Assets','ias-37-provisions-contingent-liabilities-and-contingent-assets'],['IAS 38','Intangible Assets','ias-38-intangible-assets'],['IAS 40','Investment Property','ias-40-investment-property']];
+views.std=function(){const ar=S.lang==='ar';
+ return `<div class="card"><b>${ar?'المعايير الدولية للتقارير المالية (روابط رسمية)':'IFRS Accounting Standards (official links)'}</b>
+ <p class="note">${ar?'لا يعرض هذا الموقع نص المعايير. اقرأ كل معيار من موقع IFRS Foundation الرسمي. حقوق النشر للمؤسسة، واستخدام نصوصها داخل المنتجات يحتاج ترخيصاً منها.':'This site does not reproduce the standards. Read each standard on the official IFRS Foundation site. The text is copyrighted by the Foundation and use inside products needs its licence.'}</p>
+ <div class="scroll"><table><tr><th>${ar?'المعيار':'Standard'}</th><th>${ar?'الاسم الرسمي':'Official title'}</th><th>${ar?'المصدر':'Source'}</th></tr>${STD.map(([a,b,u])=>`<tr><td>${a}</td><td dir="ltr">${b}</td><td><a href="https://www.ifrs.org/issued-standards/list-of-standards/${u}/" target="_blank" rel="noopener">ifrs.org</a></td></tr>`).join('')}</table></div>
+ <p class="note">${ar?'تحقق منه من ifrs.org: IFRS 18 يسري على الفترات السنوية التي تبدأ في 1 يناير 2027 أو بعده (مع السماح بالتطبيق المبكر) ويحل محل IAS 1. غير متحقق منه هنا: اعتماد أي معيار في بلدك (مصر والسعودية لهما معاييرهما وجهات اعتماد خاصة). راجع الجهة المحلية.':'Verified on ifrs.org: IFRS 18 applies to annual periods beginning on or after 1 January 2027 (earlier application permitted) and replaces IAS 1. Not verified here: whether a standard is adopted in your country (Egypt and Saudi Arabia have their own standards and adopting bodies). Check the local body.'}</p></div>`};
+
 function exportAll(){const wb=XLSX.utils.book_new();const add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
  if(S.data){const d=S.data;add('Data',[[t('item'),...d.periods],...d.rows.map(r=>[r.label,...r.vals])]);
   add('Summary',[[t('item'),t('total'),t('avg'),t('growth')+' %'],...d.rows.map(r=>{const T=r.vals.reduce((a,b)=>a+b,0);return [r.label,T,Math.round(T/r.vals.length),r.vals[0]?+(((r.vals[r.vals.length-1]-r.vals[0])/Math.abs(r.vals[0]))*100).toFixed(1):'']})]);
@@ -237,10 +304,10 @@ function wire(){
  if(S.tab==='data'){$('drop').onclick=()=>$('file').click();$('file').onchange=async e=>{const d=await load(e.target.files[0]);if(d){S.data=d;S.item='__all';render()}};
   $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=async e=>{e.preventDefault();const d=await load(e.dataTransfer.files[0]);if(d){S.data=d;render()}};$('smp').onclick=()=>{S.data=sample();render()}}
  if(S.data&&$('item'))$('item').onchange=e=>{S.item=e.target.value;render()};
- if(S.tab==='dash'&&S.data){const v=series(S.item),p=S.data.periods;chart('c1',{type:'line',data:{labels:p,datasets:[{label:S.item==='__all'?t('total'):S.item,data:v,borderColor:'#0f5c4d',tension:.3}]}});
-  chart('c2',{type:'bar',data:{labels:S.data.rows.map(r=>r.label),datasets:[{label:t('total'),data:S.data.rows.map(r=>r.vals.reduce((a,c)=>a+c,0)),backgroundColor:'#0f5c4d'}]}})}
+ if(S.tab==='dash'&&S.data){const v=series(S.item),p=S.data.periods;chart('c1',{type:'line',data:{labels:p,datasets:[{label:S.item==='__all'?t('total'):S.item,data:v,borderColor:'#14285a',tension:.3}]}});
+  chart('c2',{type:'bar',data:{labels:S.data.rows.map(r=>r.label),datasets:[{label:t('total'),data:S.data.rows.map(r=>r.vals.reduce((a,c)=>a+c,0)),backgroundColor:'#14285a'}]}})}
  if(S.tab==='fc'&&S.data){const upd=()=>{const s=S.fs;s.method=$('fm').value;s.n=Math.max(1,+$('fn').value||6);s.scen=$('fs').value;const {v,f}=fcData(),p=S.data.periods;
-   destroy();const lab=[...p,...f.map((_,i)=>'F'+(i+1))];chart('c1',{type:'line',data:{labels:lab,datasets:[{label:t('history'),data:[...v,...f.map(()=>null)],borderColor:'#0f5c4d'},{label:t('forecast'),data:[...v.map((_,i)=>i==v.length-1?v[i]:null),...f],borderColor:'#e0a526',borderDash:[6,4]}]}});
+   destroy();const lab=[...p,...f.map((_,i)=>'F'+(i+1))];chart('c1',{type:'line',data:{labels:lab,datasets:[{label:t('history'),data:[...v,...f.map(()=>null)],borderColor:'#14285a'},{label:t('forecast'),data:[...v.map((_,i)=>i==v.length-1?v[i]:null),...f],borderColor:'#d4a72c',borderDash:[6,4]}]}});
    $('ft').innerHTML=`<table><tr><th></th>${f.map((_,i)=>`<th>F${i+1}</th>`).join('')}<th>${t('total')}</th></tr><tr><td>${t('forecast')}</td>${f.map(x=>`<td>${fmt(x)}</td>`).join('')}<td><b>${fmt(f.reduce((a,c)=>a+c,0))}</b></td></tr></table>`};
   ['fm','fn','fs'].forEach(i=>$(i).onchange=upd);upd();$('fx').onclick=()=>{const {v,f}=fcData();exportXlsx([['',...S.data.periods,...f.map((_,i)=>'F'+(i+1))],[S.item,...v,...f.map(x=>Math.round(x))]],'forecast')}}
  if(S.tab==='bud'&&S.data){const rd=()=>{const s=S.bs;s.method=$('bm').value;s.g=+$('bg').value||0;s.n=+$('bn').value||3;s.h=Math.max(1,+$('bh').value||12)};
@@ -249,6 +316,6 @@ function wire(){
  if(S.tab==='var'&&S.data){$('bfile').onchange=async e=>{const d=await load(e.target.files[0]);if(d){S.budget=d;render()}};if($('usegen'))$('usegen').onclick=()=>{S.budget=S.genBudget;render()};varChart()}
 }
 function render(){destroy();const L=S.lang;document.documentElement.dir=T[L].dir;document.documentElement.lang=L;document.title=t('title');
- document.getElementById('app').innerHTML=`<header><h1>${S.lang==='ar'?'النخبة بلان':'Elite Plan'}</h1><div class="row"><button class="btn" id="xall">${t('xall')}</button><button class="btn" id="pdfb">${t('pdf')}</button><button class="btn" id="lg">${t('lang')}</button></div></header><nav>${['data','dash','fc','bud','var','tb','bs','fz'].map(k=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${k==='fz'?fl('tab'):t(k)}</button>`).join('')}</nav><main>${views[S.tab]()}</main>`;
- document.getElementById('xall').onclick=exportAll;document.getElementById('pdfb').onclick=savePDF;document.getElementById('lg').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';render()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});wire();wireExtra()}
+ document.getElementById('app').innerHTML=`<header><h1>${S.lang==='ar'?'النخبة بلان':'Elite Plan'}</h1><div class="row"><button class="btn" id="xf">${t('xf')}</button><button class="btn" id="xall">${t('xall')}</button><button class="btn" id="pdfb">${t('pdf')}</button><button class="btn" id="lg">${t('lang')}</button></div></header><nav>${['data','dash','fc','bud','var','tb','bs','fz','std'].map(k=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${k==='fz'?fl('tab'):k==='std'?(S.lang==='ar'?'المعايير':'Standards'):t(k)}</button>`).join('')}</nav><main>${views[S.tab]()}</main>`;
+ document.getElementById('xall').onclick=exportAll;document.getElementById('xf').onclick=exportFormulas;document.getElementById('pdfb').onclick=savePDF;document.getElementById('lg').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';render()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()});wire();wireExtra()}
 render();
