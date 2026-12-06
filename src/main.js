@@ -129,10 +129,18 @@ const RULES=[['nca',/accumulated|مجمع/i],['ca',/prepaid|مقدم(?!ا)|مد�
  ['nca',/equipment|building|vehicle|furniture|land|fixed|property|intangible|accumulated|معدات|مباني|سيارات|أثاث|أراضي|أصول ثابتة|مجمع/i],['ca',/cash|bank|receivable|inventory|stock|advance|نقد|بنك|مدين|عملاء|مخزون|خزينة|ذمم/i]];
 function guessType(label,d,c){for(const [ty,re] of RULES)if(re.test(label))return ty;return d>=c?'opx':'rev'}
 function tbFromGrid(grid){const rows=[];
- for(const r of grid){if(!r)continue;const label=String(r[0]??'').trim();if(!label)continue;const ns=r.slice(1).map(numRaw).filter(isFinite);if(!ns.length)continue;
-  let d,c;if(r.slice(1).filter(x=>x!==''&&x!=null).length>=2&&ns.length>=2){d=Math.abs(ns[0]);c=Math.abs(ns[1])}else{d=ns[0]>0?ns[0]:0;c=ns[0]<0?-ns[0]:0}
-  if(/total|الإجمالي|المجموع/i.test(label))continue;rows.push({label,d,c,type:guessType(label,d,c)})}
- return rows.length?{rows}:null}
+ for(const r of grid){if(!r)continue;
+  const c0=String(r[0]??'').trim(),c1=String(r[1]??'').trim();
+  let code='',label=c0,off=1;
+  if(/^[0-9A-Za-z.\-]+$/.test(c0)&&c1&&!isFinite(numRaw(c1))){code=c0;label=c1;off=2}
+  if(!label||/كود|code/i.test(label))continue;
+  const ns=r.slice(off).map(numRaw).filter(isFinite);if(!ns.length)continue;
+  let d,c;if(r.slice(off).filter(x=>x!==''&&x!=null).length>=2&&ns.length>=2){d=Math.abs(ns[0]);c=Math.abs(ns[1])}else{d=ns[0]>0?ns[0]:0;c=ns[0]<0?-ns[0]:0}
+  if(/total|الإجمالي|المجموع/i.test(label))continue;
+  const type=code?mapClass({code,name:label,cls:'',nature:'',kind:'',grp:''}):guessType(label,d,c);
+  rows.push({code,label:code?code+' '+label:label,d,c,type})}
+ const leaves=rows.filter(x=>!x.code||!rows.some(y=>y.code&&y.code!==x.code&&y.code.startsWith(x.code)));
+ return leaves.length?{rows:leaves}:null}
 function sampleTB(){const R=[['Cash / النقدية',310000,0],['Accounts receivable / العملاء',250000,0],['Inventory / المخزون',300000,0],['Equipment / المعدات',800000,0],['Accumulated depreciation / مجمع الإهلاك',0,80000],
  ['Accounts payable / الموردين',0,110000],['Accrued expenses payable / مصروفات مستحقة',0,30000],['Bank loan long-term / قرض بنكي طويل الأجل',0,200000],['Capital / رأس المال',0,600000],['Retained earnings / أرباح مبقاة',0,200000],
  ['Sales revenue / إيرادات المبيعات',0,1200000],['Cost of sales / تكلفة المبيعات',500000,0],['Salaries expense / الرواتب',150000,0],['Rent expense / الإيجار',40000,0],['Depreciation expense / مصروف الإهلاك',40000,0],['Marketing expense / التسويق',30000,0]];
@@ -152,7 +160,7 @@ function sniffSheet(grid){
   const cntD=r.filter(c=>c==='مدين'||/^debit$/i.test(c)).length,cntC=r.filter(c=>c==='دائن'||/^credit$/i.test(c)).length;
   if(has('كود')&&has('اسم')&&(has('تصنيف')||has('الطبيعة')||has('classification','nature')))return{kind:'coa',hdr:i};
   if(has('كود')&&(has('رقم القيد')||(has('التاريخ')&&has('البيان')))&&cntD>=1&&cntC>=1)return{kind:'je',hdr:i};
-  if(has('كود')&&cntD>=2&&cntC>=2)return{kind:'tb',hdr:i}}
+  if(has('كود')&&cntD>=1&&cntC>=1)return{kind:'tb',hdr:i}}
  return null}
 function parseCOA(grid,hdr){const H=(grid[hdr]||[]).map(x=>String(x??'').trim());
  const col=(...ws)=>H.findIndex(c=>ws.some(w=>c.includes(w)));
@@ -307,7 +315,7 @@ views.tb=function(){const tb=S.tb;
 views.bs=function(){if(!S.tb)return `<div class="card">${t('notb')}</div>`;const c=tbCalc();const ok=Math.abs(c.chk)<0.5;
  const kp=(k,v,pct)=>`<div class="kpi">${t(k)}<b>${pct?f2(v)+'%':f2(v)}</b></div>`;
  return `<div class="kpis">${kp('cr',c.cr)}${kp('qr',c.qr)}${kp('wc',c.wc)}${kp('de',c.de)}${kp('er',c.er,1)}${kp('gm',c.gm,1)}${kp('nm',c.nm,1)}${kp('roa',c.roa,1)}${kp('roe',c.roe,1)}</div>
- <div class="card scroll"><b>${t('is')}</b><table><tr><td>${t('rev')}</td><td>${fmt(c.rev)}</td></tr><tr><td>${t('cogs')}</td><td>${fmt(c.cogs)}</td></tr><tr><th>${t('gp')}</th><th>${fmt(c.gp)}</th></tr><tr><td>${t('opx')}</td><td>${fmt(c.opx)}</td></tr><tr><th>${t('ni')}</th><th>${fmt(c.ni)}</th></tr></table></div>
+ <div class="card scroll"><b>${t('is')}</b><table><tr><td>${t('rev')}</td><td>${fmt(c.rev)}</td></tr><tr><td>${t('cogs')}</td><td>${fmt(c.cogs)}</td></tr><tr><th>${t('gp')}</th><th>${fmt(c.gp)}</th></tr><tr><td>${t('opx')}</td><td>${fmt(c.opx)}</td></tr><tr><th>${t('ni')}</th><th>${fmt(c.ni)}</th></tr></table><p class="note">${S.lang==='ar'?'صافي الربح = الإيرادات − تكلفة المبيعات − المصروفات (من الحسابات الفرعية حسب تصنيفها)، وليس فرق إجمالي مدين ودائن.':'Net income = revenue − cost of sales − expenses (from sub-accounts by class), not the difference between total debits and credits.'}</p></div>
  <div class="card scroll"><b>${t('bsheet')}</b><table><tr><td>${t('ca')}</td><td>${fmt(c.ca)}</td></tr><tr><td>${t('nca')}</td><td>${fmt(c.nca)}</td></tr><tr><th>${t('assets')}</th><th>${fmt(c.assets)}</th></tr>
  <tr><td>${t('cl')}</td><td>${fmt(c.cl)}</td></tr><tr><td>${t('ncl')}</td><td>${fmt(c.ncl)}</td></tr><tr><th>${t('liabs')}</th><th>${fmt(c.liabs)}</th></tr><tr><td>${t('eq')}</td><td>${fmt(c.eq)}</td></tr><tr><td>${t('ni')}</td><td>${fmt(c.ni)}</td></tr><tr><th>${t('equity')}</th><th>${fmt(c.equityTotal)}</th></tr></table>
  <p class="note ${ok?'fav':'unf'}">${t('check')}: ${fmt(c.chk)}</p></div>
