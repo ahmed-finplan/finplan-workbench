@@ -28,3 +28,14 @@ footer{padding:14px 20px;text-align:center;border-top:1px solid var(--b);backgro
 .cphones a{color:#14285a;font-weight:600;text-decoration:none}
 .cbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
 .cbtn{background:#14285a;color:#fff !important;padding:5px 12px;border-radius:20px;text-decoration:none;font-size:13px;font-weight:600}
+.stepbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:8px 20px;background:#fbfaf5;border-bottom:1px solid var(--b)}
+.stepnum{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--p)}
+.stepbtn{border:1px solid var(--b);background:#fff;padding:6px 12px;border-radius:8px;cursor:pointer;font:inherit}
+.stepbtn:disabled{opacity:.4;cursor:default}
+.statuspill{padding:4px 12px;border-radius:20px;font-size:13px;font-weight:700}
+.st-draft{background:#fdf0d5;color:#8c6d1f}.st-submitted{background:#dbe7ff;color:#14285a}.st-approved{background:#d9f2e3;color:#1b6b3a}
+.guide{background:#fdf6e3;border:1px solid #e8d9a8;border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+input,select{background:#fff7e0;border:1px solid #e3cd87}
+td.c{background:#eef0f2}
+[data-src]{cursor:pointer}
+[data-src]:hover{outline:2px solid #d4a72c}
