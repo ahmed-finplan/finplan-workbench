@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import Chart from 'chart.js/auto';
 import * as pdfjs from 'pdfjs-dist';
 import {jsPDF} from 'jspdf';
+import PptxGen from 'pptxgenjs';
 import html2canvas from 'html2canvas';
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 pdfjs.GlobalWorkerOptions.workerSrc = workerUrl;
@@ -40,7 +41,47 @@ assets:'Total assets',liabs:'Total liabilities',equity:'Equity',ni:'Net income',
 is:'Income statement',bsheet:'Balance sheet',notb:'Upload a trial balance in the Trial balance tab first.',check:'Check: Assets = Liabilities + Equity + Net income',
 topitems:'Top items',share:'Share by item',stack:'Items by period',pdfwait:'Building PDF...',libs:'Free libraries: Chart.js, SheetJS, pdf.js, jsPDF, html2canvas',
 dep:'Depreciation',loan:'Loan',tax:'Zakat & VAT',dsrc:'⚡ The data below was derived automatically from your accounting file / trial balance and linked into analysis, forecast, budget and variance. Upload a file anytime to replace it.',tblinked:'✓ Revenue, cost and expense data is now linked into analysis, forecast, budget, variance and feasibility.',by:'By',rights:'All rights reserved',counter:'Anonymous visit counter; collects no personal data and no file contents.',useonly:'The tool is free to use as-is; only the owner can change the original.'}};
-const S={lang:'ar',tab:'data',data:null,budget:null,genBudget:null,item:'__all',charts:[]};
+Object.assign(T.ar,{steps:'الخطوات',step:'الخطوة',of:'من',prev:'السابق',next:'التالي',
+st_draft:'مسودة',st_submitted:'مُرسلة للمراجعة',st_approved:'معتمدة',st_advance:'انقل للحالة التالية',st_note:'ملاحظة',
+xppt:'عرض PowerPoint',clicksrc:'اضغط أي رقم يوصلك لمصدره',
+act:'نوع النشاط',act_trade:'تجاري',act_contracting:'مقاولات',act_services:'خدمات',act_industrial:'صناعي',depts:'التوزيع الإرشادي على الإدارات % (قابل للتعديل)',unit:'الوحدة',
+scenbud:'سيناريو الموازنة',pin:'تثبيت كموازنة أصلية',pinned:'الأصلية مثبتة',origcmp:'الأصلية مقابل المعدّلة',orig:'الأصلية',revised:'المعدّلة',
+pend:'معاينة الفروقات قبل استبدال البيانات الحالية',p_new:'بند جديد',p_gone:'لم يعد موجوداً',p_chg:'تغيّر إجماليه',p_same:'بنود بلا تغيير',p_apply:'استبدال البيانات',p_cancel:'إلغاء',
+monthly:'شهرياً: الفعلي مقابل الموازنة (إجمالي كل البنود)',month:'الشهر',
+g_data:'أدخل هنا: ارفع ملف البيانات (أو جرّب البيانات التجريبية) واختر نوع النشاط. يقرأ: ملفك فقط. يغذي: كل الشاشات التالية.',
+g_dash:'لا إدخال هنا. يقرأ: ملف البيانات. يعرض: المؤشرات والرسوم. اضغط أي رقم يوصلك لمصدره.',
+g_fc:'أدخل: طريقة التوقع وعدد الفترات والسيناريو. يقرأ: ملف البيانات. يغذي: تصدير التوقعات وخطة الإدارة.',
+g_bud:'أدخل: طريقة الإنشاء والنسبة والسيناريو، ثم اضغط إنشاء الموازنة. يقرأ: ملف البيانات. يغذي: الانحرافات والتصدير. ثبّت نسخة أصلية قبل التعديل لمقارنتها لاحقاً.',
+g_var:'أدخل: ملف موازنة أو استخدم المُنشأة. يقرأ: البيانات والموازنة. يعرض: الفروقات الإجمالية والشهرية وما يحتاج متابعة.',
+g_tb:'أدخل: ميزان المراجعة أو ملف المحاسبة الكامل. يقرأ: ملفك. يغذي: القوائم والنسب والإهلاك وبيانات التحليل.',
+g_bs:'لا إدخال هنا. يقرأ: ميزان المراجعة. يعرض: قائمة الدخل والمركز المالي ونسب السيولة والربحية.',
+g_dep:'أدخل: الأصول وتكلفتها وعمرها. يقرأ: إدخالك أو أصول الميزان. يغذي: جدول الإهلاك السنوي.',
+g_loan:'أدخل: مبلغ القرض والفائدة والمدة. يعرض: القسط الشهري وجدول السداد.',
+g_tax:'أدخل: أرقام الزكاة والضريبة. يعرض: الزكاة التقديرية وضريبة القيمة المضافة مع روابط زاتكا الرسمية.',
+g_fz:'أدخل: نوع النشاط وأرقام المشروع. يعرض: التعادل والعائد وصافي القيمة الحالية لخمس سنوات.',
+g_std:'لا إدخال هنا. مرجع سريع لمعايير IFRS بروابطها الرسمية.',
+libs:'مكتبات مجانية: Chart.js وSheetJS وpdf.js وjsPDF وhtml2canvas وPptxGenJS'});
+Object.assign(T.en,{steps:'Steps',step:'Step',of:'of',prev:'Previous',next:'Next',
+st_draft:'Draft',st_submitted:'Submitted',st_approved:'Approved',st_advance:'Move to next status',st_note:'Note',
+xppt:'PowerPoint deck',clicksrc:'Click any number to jump to its source',
+act:'Activity type',act_trade:'Trading',act_contracting:'Contracting',act_services:'Services',act_industrial:'Manufacturing',depts:'Suggested department split % (editable)',unit:'Unit',
+scenbud:'Budget scenario',pin:'Pin as original budget',pinned:'Original pinned',origcmp:'Original vs revised',orig:'Original',revised:'Revised',
+pend:'Preview differences before replacing current data',p_new:'new item',p_gone:'no longer present',p_chg:'total changed',p_same:'items unchanged',p_apply:'Replace data',p_cancel:'Cancel',
+monthly:'Monthly: actual vs budget (all items total)',month:'Month',
+g_data:'Enter here: upload your data file (or try the sample) and pick the activity type. Reads: your file only. Feeds: every screen after this one.',
+g_dash:'No input here. Reads: your data file. Shows: KPIs and charts. Click any number to jump to its source.',
+g_fc:'Enter: forecast method, horizon and scenario. Reads: your data. Feeds: forecast export and the management deck.',
+g_bud:'Enter: method, rate and scenario, then generate. Reads: your data. Feeds: variance and export. Pin an original before revising to compare later.',
+g_var:'Enter: a budget file or use the generated one. Reads: data and budget. Shows: total and monthly variances needing follow-up.',
+g_tb:'Enter: a trial balance or full accounting workbook. Reads: your file. Feeds: statements, ratios, depreciation and analysis data.',
+g_bs:'No input here. Reads: the trial balance. Shows: income statement, balance sheet, liquidity and profitability ratios.',
+g_dep:'Enter: assets, cost and life. Reads: your input or balance-sheet assets. Feeds: the yearly depreciation schedule.',
+g_loan:'Enter: loan amount, rate and term. Shows: the monthly payment and amortization schedule.',
+g_tax:'Enter: zakat and VAT figures. Shows: estimated zakat and VAT with official ZATCA links.',
+g_fz:'Enter: activity type and project numbers. Shows: break-even, returns and 5-year NPV.',
+g_std:'No input here. A quick IFRS reference with official links.',
+libs:'Free libraries: Chart.js, SheetJS, pdf.js, jsPDF, html2canvas, PptxGenJS'});
+const S={lang:'ar',tab:'data',data:null,budget:null,genBudget:null,item:'__all',charts:[],act:'trade',status:{s:'draft',note:''},pending:null,budOrig:null};
 const t=k=>T[S.lang][k];
 const fmt=n=>isFinite(n)?Number(n).toLocaleString('en-US',{maximumFractionDigits:0}):'-';
 const num=v=>{if(typeof v==='number')return v;if(v==null)return NaN;let s=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));let neg=/^\(.*\)$/.test(s)||/-$/.test(s);s=s.replace(/[(),\s٬,SAR﷼%-]/g,m=>m=='-'?'':'' );const n=parseFloat(s);return isNaN(n)?NaN:(neg?-n:n)};
@@ -90,10 +131,10 @@ function exportXlsx(aoa,name){gc('export-xlsx');const ws=XLSX.utils.aoa_to_sheet
 // ---- views
 const views={
 data(){return `<div class="card"><div class="drop" id="drop">${t('drop')}<input type="file" id="file" accept=".xlsx,.xls,.csv,.pdf" hidden></div>
-<p class="note">${t('hint')}</p><p class="note">🔒 ${t('privacy')}</p><button class="btn" id="smp">${t('sample')}</button></div>
+<p class="note">${t('hint')}</p><p class="note">🔒 ${t('privacy')}</p><div class="row">${actPicker()}<button class="btn" id="smp">${t('sample')}</button></div></div>${pendingCard()}${deptCard()}
 ${S.data?`${S.dataSrc?`<div class="card note fav">${t('dsrc')}</div>`:''}<div class="card"><b>${S.data.rows.length} ${t('rows')} × ${S.data.periods.length} ${t('cols')}</b><div class="scroll"><table><tr><th>${t('item')}</th>${S.data.periods.map(p=>`<th>${p}</th>`).join('')}</tr>${S.data.rows.map(r=>`<tr><td>${r.label}</td>${r.vals.map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</table></div></div>`:''}`},
 dash(){if(!S.data)return `<div class="card">${t('nodata')}</div>`;const v=series(S.item),L=v.length,tot=v.reduce((a,b)=>a+b,0),g=v[0]?(v[L-1]-v[0])/Math.abs(v[0])*100:0,mi=v.indexOf(Math.max(...v));
- return `<div class="row">${itemSel()}</div><div class="kpis"><div class="kpi">${t('total')}<b>${fmt(tot)}</b></div><div class="kpi">${t('avg')}<b>${fmt(tot/L)}</b></div><div class="kpi ${g>=0?'pos':'neg'}">${t('growth')}<b>${g.toFixed(1)}%</b></div><div class="kpi">${t('best')}<b>${S.data.periods[mi]}</b></div></div>
+ return `<div class="row">${itemSel()}</div><div class="kpis"><div class="kpi" data-src="data">${t('total')}<b>${fmt(tot)}</b></div><div class="kpi" data-src="data">${t('avg')}<b>${fmt(tot/L)}</b></div><div class="kpi ${g>=0?'pos':'neg'}">${t('growth')}<b>${g.toFixed(1)}%</b></div><div class="kpi">${t('best')}<b>${S.data.periods[mi]}</b></div></div>
 <div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div><div class="card"><canvas id="c4"></canvas></div>`},
 fc(){if(!S.data)return `<div class="card">${t('nodata')}</div>`;const s=S.fs||(S.fs={method:'ma',n:6,scen:'base'});
  return `<div class="row">${itemSel()}<label>${t('method')}<select id="fm">${['ma','lin','seas'].map(k=>`<option value="${k}" ${s.method===k?'selected':''}>${t(k)}</option>`).join('')}</select></label>
@@ -102,20 +143,20 @@ fc(){if(!S.data)return `<div class="card">${t('nodata')}</div>`;const s=S.fs||(S
 bud(){if(!S.data)return `<div class="card">${t('nodata')}</div>`;const s=S.bs||(S.bs={method:'incr',g:5,n:3,h:12});
  return `<div class="row"><label>${t('method')}<select id="bm">${['incr','flat','zbb'].map(k=>`<option value="${k}" ${s.method===k?'selected':''}>${t(k)}</option>`).join('')}</select></label>
 <label>${t('pct')}<input id="bg" type="number" value="${s.g}"></label><label>${t('lastN')}<input id="bn" type="number" min="1" value="${s.n}"></label><label>${t('horizon')}<input id="bh" type="number" min="1" max="36" value="${s.h}"></label>
-<button class="btn pri" id="bgen">${t('gen')}</button><button class="btn" id="bx">${t('exp')}</button></div><div class="card scroll" id="bt">${S.genBudget?budTable():''}</div>`},
+<label>${t('scenbud')}<select id="bsc">${[['base','base'],['best','bestc'],['worst','worst']].map(([k,l])=>`<option value="${k}" ${s.scen===k?'selected':''}>${t(l)}</option>`).join('')}</select></label><button class="btn pri" id="bgen">${t('gen')}</button><button class="btn" id="bx">${t('exp')}</button><button class="btn" id="bpin" title="${t('pin')}">📌 ${S.budOrig?t('pinned'):t('pin')}</button></div><div class="card scroll" id="bt">${S.genBudget?budTable():''}</div>${budCmp()}`},
 var(){if(!S.data)return `<div class="card">${t('nodata')}</div>`;
- return `<div class="row"><label>${t('budfile')}<input type="file" id="bfile" accept=".xlsx,.xls,.csv,.pdf"></label>${S.genBudget?`<button class="btn" id="usegen">${t('useBud')}</button>`:''}</div><div id="vt">${S.budget?varTable():`<div class="card note">${t('none')}</div>`}</div>`}};
-function budTable(){const b=S.genBudget;const tot=sumRows(b.rows,b.periods.length);return `<table><tr><th>${t('item')}</th>${b.periods.map(p=>`<th>${p}</th>`).join('')}<th>${t('total')}</th></tr>${b.rows.map(r=>`<tr><td>${r.label}</td>${r.vals.map(v=>`<td>${fmt(v)}</td>`).join('')}<td><b>${fmt(r.vals.reduce((a,c)=>a+c,0))}</b></td></tr>`).join('')}<tr><th>${t('total')}</th>${tot.map(v=>`<th>${fmt(v)}</th>`).join('')}<th>${fmt(tot.reduce((a,c)=>a+c,0))}</th></tr></table>`}
+ return `<div class="row"><label>${t('budfile')}<input type="file" id="bfile" accept=".xlsx,.xls,.csv,.pdf"></label>${S.genBudget?`<button class="btn" id="usegen">${t('useBud')}</button>`:''}</div><div id="vt">${S.budget?varTable()+monthlyVar():`<div class="card note">${t('none')}</div>`}</div>`}};
+function budTable(){const b=S.genBudget;const tot=sumRows(b.rows,b.periods.length);return `<table><tr><th>${t('item')}</th>${b.periods.map(p=>`<th>${p}</th>`).join('')}<th>${t('total')}</th></tr>${b.rows.map(r=>`<tr><td>${r.label}</td>${r.vals.map(v=>`<td class="c" data-src="data|${r.label}">${fmt(v)}</td>`).join('')}<td><b>${fmt(r.vals.reduce((a,c)=>a+c,0))}</b></td></tr>`).join('')}<tr><th>${t('total')}</th>${tot.map(v=>`<th>${fmt(v)}</th>`).join('')}<th>${fmt(tot.reduce((a,c)=>a+c,0))}</th></tr></table>`}
 function genBudget(){const s=S.bs,d=S.data;const rows=d.rows.map(r=>{let vals;const L=r.vals.length;
  if(s.method==='incr'){const last=r.vals.slice(-Math.min(12,L));vals=Array.from({length:s.h},(_,k)=>last[k%last.length]*(1+s.g/100))}
  else{const n=s.method==='flat'?L:Math.min(s.n,L);const a=r.vals.slice(-n).reduce((x,y)=>x+y,0)/n;vals=Array.from({length:s.h},()=>a*(s.method==='flat'?1+s.g/100:1))}
- return {label:r.label,vals:vals.map(Math.round)}});
+ return {label:r.label,vals:vals.map(v=>Math.round(v*scenMul[s.scen||'base']))}});
  S.genBudget={periods:Array.from({length:s.h},(_,i)=>'B'+(i+1)),rows}}
 function varTable(){const d=S.data,b=S.budget;const L=Math.min(d.periods.length,b.periods.length);
  const rows=d.rows.map(r=>{const br=b.rows.find(x=>x.label===r.label);if(!br)return null;const a=r.vals.slice(0,L).reduce((x,y)=>x+y,0),bu=br.vals.slice(0,L).reduce((x,y)=>x+y,0);
   const isCost=/cost|cogs|expense|salar|rent|market|تكلف|مصروف|رواتب|إيجار|تسويق/i.test(r.label);const diff=a-bu;const fav=isCost?diff<=0:diff>=0;return {l:r.label,a,bu,diff,p:bu?diff/Math.abs(bu)*100:0,fav}}).filter(Boolean);
  if(!rows.length)return `<div class="card note">${t('none')}</div>`;
- return `<div class="card"><canvas id="c1"></canvas></div><div class="card scroll"><table><tr><th>${t('item')}</th><th>${t('actual')}</th><th>${t('budget')}</th><th>${t('diff')}</th><th>${t('diffp')}</th><th>${t('stat')}</th></tr>${rows.map(r=>`<tr><td>${r.l}</td><td>${fmt(r.a)}</td><td>${fmt(r.bu)}</td><td>${fmt(r.diff)}</td><td>${r.p.toFixed(1)}%</td><td class="${r.fav?'fav':'unf'}">${r.fav?t('fav'):t('unf')}</td></tr>`).join('')}</table></div>`}
+ return `<div class="card"><canvas id="c1"></canvas></div><div class="card scroll"><table><tr><th>${t('item')}</th><th>${t('actual')}</th><th>${t('budget')}</th><th>${t('diff')}</th><th>${t('diffp')}</th><th>${t('stat')}</th></tr>${rows.map(r=>`<tr><td>${r.l}</td><td class="c" data-src="data|${r.l}">${fmt(r.a)}</td><td class="c" data-src="bud">${fmt(r.bu)}</td><td class="c">${fmt(r.diff)}</td><td class="c">${r.p.toFixed(1)}%</td><td class="${r.fav?'fav':'unf'}">${r.fav?t('fav'):t('unf')}</td></tr>`).join('')}</table></div>`}
 function varChart(){const d=S.data,b=S.budget;if(!b)return;const L=Math.min(d.periods.length,b.periods.length);const rows=d.rows.filter(r=>b.rows.find(x=>x.label===r.label));
  chart('c1',{type:'bar',data:{labels:rows.map(r=>r.label),datasets:[{label:t('actual'),data:rows.map(r=>r.vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#14285a'},{label:t('budget'),data:rows.map(r=>b.rows.find(x=>x.label===r.label).vals.slice(0,L).reduce((a,c)=>a+c,0)),backgroundColor:'#d4a72c'}]}})}
 
@@ -535,8 +576,12 @@ async function savePDF(){gc('export-pdf');const btn=document.getElementById('pdf
 function wire(){
  const $=id=>document.getElementById(id);
  const load=async f=>{try{const d=await readFile(f);if(!d){alert(S.lang==='ar'?'ما قدرت أقرأ جداول من الملف':'Could not read a table from this file');return null}return d}catch(e){alert(e.message);return null}};
- if(S.tab==='data'){$('drop').onclick=()=>$('file').click();$('file').onchange=async e=>{const d=await load(e.target.files[0]);if(d){S.data=d;S.dataSrc=null;S.item='__all';gc('upload-data');render()}};
-  $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=async e=>{e.preventDefault();const d=await load(e.dataTransfer.files[0]);if(d){S.data=d;S.dataSrc=null;gc('upload-data');render()}};$('smp').onclick=()=>{S.data=sample();S.dataSrc=null;render()}}
+ if(S.tab==='data'){$('drop').onclick=()=>$('file').click();$('file').onchange=async e=>{const d=await load(e.target.files[0]);if(d){S.dataSrc=null;acceptData(d)}};
+  $('drop').ondragover=e=>e.preventDefault();$('drop').ondrop=async e=>{e.preventDefault();const d=await load(e.dataTransfer.files[0]);if(d){S.dataSrc=null;acceptData(d)}};$('smp').onclick=()=>{S.data=sample();S.dataSrc=null;S.pending=null;render()};
+  if($('actsel'))$('actsel').onchange=e=>{S.act=e.target.value;S.fz={...FZD,type:S.act,...ACT[S.act].p};render()};
+  if($('papply'))$('papply').onclick=()=>{S.data=S.pending;S.pending=null;S.item='__all';gc('upload-data');render()};
+  if($('pcancel'))$('pcancel').onclick=()=>{S.pending=null;render()};
+  document.querySelectorAll('.dpct').forEach(i=>i.onchange=e=>{const d=DEPTS[S.act];if(d&&d[+e.target.dataset.i])d[+e.target.dataset.i][1]=+e.target.value||0})}
  if(S.data&&$('item'))$('item').onchange=e=>{S.item=e.target.value;render()};
  if(S.tab==='dash'&&S.data){const v=series(S.item),p=S.data.periods;chart('c1',{type:'line',data:{labels:p,datasets:[{label:S.item==='__all'?t('total'):S.item,data:v,borderColor:'#14285a',tension:.3}]}});
   chart('c2',{type:'bar',data:{labels:S.data.rows.map(r=>r.label),datasets:[{label:t('total'),data:S.data.rows.map(r=>r.vals.reduce((a,c)=>a+c,0)),backgroundColor:'#14285a'}]}})}
@@ -544,12 +589,65 @@ function wire(){
    destroy();const lab=[...p,...f.map((_,i)=>'F'+(i+1))];chart('c1',{type:'line',data:{labels:lab,datasets:[{label:t('history'),data:[...v,...f.map(()=>null)],borderColor:'#14285a'},{label:t('forecast'),data:[...v.map((_,i)=>i==v.length-1?v[i]:null),...f],borderColor:'#d4a72c',borderDash:[6,4]}]}});
    $('ft').innerHTML=`<table><tr><th></th>${f.map((_,i)=>`<th>F${i+1}</th>`).join('')}<th>${t('total')}</th></tr><tr><td>${t('forecast')}</td>${f.map(x=>`<td>${fmt(x)}</td>`).join('')}<td><b>${fmt(f.reduce((a,c)=>a+c,0))}</b></td></tr></table>`};
   ['fm','fn','fs'].forEach(i=>$(i).onchange=upd);upd();$('fx').onclick=()=>{const {v,f}=fcData();exportXlsx([['',...S.data.periods,...f.map((_,i)=>'F'+(i+1))],[S.item,...v,...f.map(x=>Math.round(x))]],'forecast')}}
- if(S.tab==='bud'&&S.data){const rd=()=>{const s=S.bs;s.method=$('bm').value;s.g=+$('bg').value||0;s.n=+$('bn').value||3;s.h=Math.max(1,+$('bh').value||12)};
-  $('bgen').onclick=()=>{rd();genBudget();$('bt').innerHTML=budTable()};
+ if(S.tab==='bud'&&S.data){const rd=()=>{const s=S.bs;s.method=$('bm').value;s.g=+$('bg').value||0;s.n=+$('bn').value||3;s.h=Math.max(1,+$('bh').value||12);if($('bsc'))s.scen=$('bsc').value};if($('bpin'))$('bpin').onclick=()=>{if(!S.genBudget){rd();genBudget()}S.budOrig=JSON.parse(JSON.stringify(S.genBudget));render()};
+  $('bgen').onclick=()=>{rd();genBudget();render()};
   $('bx').onclick=()=>{if(!S.genBudget){rd();genBudget()}const b=S.genBudget;exportXlsx([[t('item'),...b.periods],...b.rows.map(r=>[r.label,...r.vals])],'budget')}}
  if(S.tab==='var'&&S.data){$('bfile').onchange=async e=>{const d=await load(e.target.files[0]);if(d){S.budget=d;render()}};if($('usegen'))$('usegen').onclick=()=>{S.budget=S.genBudget;render()};varChart()}
 }
+
+// ---- steps, status, activity, scenarios, diff preview, monthly variance, pptx
+const STEPS=['data','tb','bs','dash','fc','bud','var','dep','loan','tax','fz','std'];
+const STSEQ=['draft','submitted','approved'];
+const DEPTS={trade:[['المبيعات',50],['المشتريات والمخزون',30],['التسويق',10],['الإدارة',10]],
+ contracting:[['المشاريع',60],['المعدات',15],['المشتريات',15],['الإدارة',10]],
+ services:[['تقديم الخدمة',55],['التسويق',15],['دعم العملاء',15],['الإدارة',15]],
+ industrial:[['الإنتاج',55],['الجودة',10],['المستودع',15],['المشتريات',10],['الإدارة',10]]};
+function stepBar(){const i=STEPS.indexOf(S.tab),n=STEPS.length;const st=S.status;
+ return `<div class="stepbar"><button class="stepbtn" id="sprev" ${i<=0?'disabled':''}>${S.lang==='ar'?'→':''} ${t('prev')}</button><span class="stepnum">${t('step')} ${i+1} ${t('of')} ${n} · ${S.tab==='fz'?fl('tab'):S.tab==='std'?(S.lang==='ar'?'المعايير':'Standards'):t(S.tab)}</span><button class="stepbtn" id="snext" ${i>=n-1?'disabled':''}>${t('next')} ${S.lang==='ar'?'←':''}</button><span class="statuspill st-${st.s}">${t('st_'+st.s)}</span><button class="stepbtn" id="stadv" title="${t('st_advance')}">⏭</button><input id="stnote" placeholder="${t('st_note')}" value="${st.note.replace(/"/g,'&quot;')}" style="width:130px"></div>`}
+function actPicker(){return `<label>${t('act')}<select id="actsel">${['trade','contracting','services','industrial'].map(k=>`<option value="${k}" ${S.act===k?'selected':''}>${t('act_'+k)}</option>`).join('')}</select></label>`}
+function deptCard(){const d=DEPTS[S.act]||DEPTS.trade,u=(ACT[S.act]||ACT.trade).u[S.lang==='ar'?0:1];
+ return `<div class="card"><b>${t('depts')}</b> <span class="note">${t('unit')}: ${u}</span><div class="row" style="margin-top:8px">${d.map(([l,v],i)=>`<label>${S.lang==='ar'?l:({'المبيعات':'Sales','المشتريات والمخزون':'Purchasing & inventory','التسويق':'Marketing','الإدارة':'Admin','المشاريع':'Projects','المعدات':'Equipment','المشتريات':'Purchasing','تقديم الخدمة':'Service delivery','دعم العملاء':'Customer support','الإنتاج':'Production','الجودة':'Quality','المستودع':'Warehouse'})[l]}<input class="dpct" data-i="${i}" type="number" value="${v}" style="width:80px"></label>`).join('')}</div></div>`}
+function pendingCard(){const p=S.pending;if(!p||!S.data)return'';const oldT={},newT={};
+ S.data.rows.forEach(r=>oldT[r.label]=r.vals.reduce((a,b)=>a+b,0));p.rows.forEach(r=>newT[r.label]=r.vals.reduce((a,b)=>a+b,0));
+ const lines=[];let same=0;
+ for(const l in newT){if(!(l in oldT))lines.push(`<li>🟢 ${l} — ${t('p_new')} (${fmt(newT[l])})</li>`);else if(Math.abs(newT[l]-oldT[l])>0.5){const d=oldT[l]?((newT[l]-oldT[l])/Math.abs(oldT[l])*100):0;lines.push(`<li>🟡 ${l} — ${t('p_chg')}: ${fmt(oldT[l])} ← ${fmt(newT[l])} (${d>=0?'+':''}${d.toFixed(1)}%)</li>`)}else same++}
+ for(const l in oldT)if(!(l in newT))lines.push(`<li>🔴 ${l} — ${t('p_gone')}</li>`);
+ return `<div class="card" style="border-color:#d4a72c"><b>${t('pend')}</b><ul style="margin:8px 0">${lines.join('')||''}<li class="note">${same} ${t('p_same')}</li></ul><button class="btn pri" id="papply">${t('p_apply')}</button> <button class="btn" id="pcancel">${t('p_cancel')}</button></div>`}
+function acceptData(d){if(S.data){S.pending=d}else{S.data=d;S.item='__all';gc('upload-data')}render()}
+function budCmp(){const o=S.budOrig,b=S.genBudget;if(!o||!b)return'';const L=(a,e)=>S.lang==='ar'?a:e;
+ const rows=b.rows.map(r=>{const orow=o.rows.find(x=>x.label===r.label);if(!orow)return null;const ot=orow.vals.reduce((a,c)=>a+c,0),rt=r.vals.reduce((a,c)=>a+c,0),d=rt-ot;return `<tr><td>${r.label}</td><td class="c">${fmt(ot)}</td><td class="c">${fmt(rt)}</td><td class="c ${d>=0?'fav':'unf'}">${d>=0?'+':''}${fmt(d)}</td></tr>`}).filter(Boolean).join('');
+ return `<div class="card scroll"><b>${t('origcmp')}</b><table><tr><th>${t('item')}</th><th>${t('orig')}</th><th>${t('revised')}</th><th>${t('diff')}</th></tr>${rows}</table></div>`}
+function monthlyVar(){const d=S.data,b=S.budget;if(!d||!b)return'';const L=Math.min(d.periods.length,b.periods.length);if(!L)return'';
+ const at=sumRows(d.rows,L),bt=sumRows(b.rows,L);
+ const cells=i=>`<td class="c" data-src="data">${fmt(at[i])}</td><td class="c" data-src="bud">${fmt(bt[i])}</td><td class="c ${at[i]-bt[i]>=0?'fav':'unf'}">${fmt(at[i]-bt[i])}</td>`;
+ return `<div class="card scroll"><b>${t('monthly')}</b><table><tr><th>${t('month')}</th>${d.periods.slice(0,L).map(p=>`<th>${p}</th>`).join('')}</tr><tr><td>${t('actual')}</td>${Array.from({length:L},(_,i)=>`<td class="c">${fmt(at[i])}</td>`).join('')}</tr><tr><td>${t('budget')}</td>${Array.from({length:L},(_,i)=>`<td class="c">${fmt(bt[i])}</td>`).join('')}</tr><tr><td>${t('diff')}</td>${Array.from({length:L},(_,i)=>{const df=at[i]-bt[i];return `<td class="c ${df>=0?'fav':'unf'}">${fmt(df)}</td>`}).join('')}</tr></table></div>`}
+async function exportPptx(){gc('export-pptx');if(!S.fs)S.fs={method:'ma',n:6,scen:'base'};const ar=S.lang==='ar';const L=(a,e)=>ar?a:e;const pptx=new PptxGen();pptx.rtlMode=ar;
+ const NAVY='14285a',GOLD='D4A72C';const H=(s,txt)=>{s.addText(txt,{x:0.4,y:0.2,w:9.2,h:1.0,fontSize:19,bold:true,color:NAVY,align:ar?'right':'left'})};
+ const foot=s=>{s.addText(L('أحمد المُغازي · النخبة بلان','Ahmed Elmoghazy · Elite Plan'),{x:0.4,y:7.0,w:9.2,h:0.3,fontSize:10,color:'888888',align:'center'})};
+ const cimg=(type,labels,datasets)=>{const cv=document.createElement('canvas');cv.width=800;cv.height=380;const c=new Chart(cv,{type,data:{labels,datasets},options:{animation:false,responsive:false}});const u=c.toBase64Image();c.destroy();return u};
+ let s=pptx.addSlide();s.background={color:'F4F7F6'};s.addText(L('النخبة بلان','Elite Plan'),{x:0.5,y:2.2,w:9,h:1,fontSize:40,bold:true,color:NAVY,align:'center'});s.addText(L('عرض الإدارة والبنك · أحمد المُغازي','Management & bank deck · Ahmed Elmoghazy'),{x:0.5,y:3.4,w:9,h:0.6,fontSize:18,color:GOLD,align:'center'});s.addText(new Date().toISOString().slice(0,10),{x:0.5,y:4.2,w:9,h:0.4,fontSize:12,color:'888888',align:'center'});
+ if(S.data){const d=S.data,v=series('__all'),tot=v.reduce((a,b)=>a+b,0),avg=tot/v.length,g=v[0]?(v[v.length-1]-v[0])/Math.abs(v[0])*100:0;
+  s=pptx.addSlide();H(s,L(`الإجمالي ${fmt(tot)} ومتوسط الفترة ${fmt(avg)} — والنمو ${g.toFixed(1)}%`,`Total ${fmt(tot)}, period average ${fmt(avg)}, growth ${g.toFixed(1)}%`));
+  s.addText([{text:L(`عدد البنود: ${d.rows.length} · عدد الفترات: ${d.periods.length}`,`Items: ${d.rows.length} · Periods: ${d.periods.length}`),options:{bullet:true,lineSpacingMultiple:1.4}},{text:L(`أعلى فترة: ${d.periods[v.indexOf(Math.max(...v))]}`,`Peak period: ${d.periods[v.indexOf(Math.max(...v))]}`),options:{bullet:true,lineSpacingMultiple:1.4}},{text:g>=0?L('الاتجاه العام إيجابي — حافظ على وتيرة النمو وراقب التكاليف.','Overall trend is positive — keep the pace and watch costs.'):L('الاتجاه العام سلبي — راجع مسببات التراجع قبل الالتزامات الجديدة.','Overall trend is negative — review causes before new commitments.'),options:{bullet:true,lineSpacingMultiple:1.4}}],{x:0.6,y:1.35,w:8.8,h:2.0,fontSize:13,valign:'top',align:ar?'right':'left'});
+  s.addImage({data:cimg('line',d.periods,[{label:L('الإجمالي','Total'),data:v,borderColor:'#14285a',tension:.3}]),x:0.8,y:3.4,w:8.4,h:3.4});foot(s);
+  const tops=[...d.rows].sort((a,b)=>b.vals.reduce((x,y)=>x+y,0)-a.vals.reduce((x,y)=>x+y,0)).slice(0,3);const t1=tops[0],t1v=t1.vals.reduce((a,b)=>a+b,0);
+  s=pptx.addSlide();H(s,L(`أعلى بند: ${t1.label} يمثل ${(t1v/tot*100).toFixed(0)}% من الإجمالي`,`Top item: ${t1.label} at ${(t1v/tot*100).toFixed(0)}% of total`));
+  s.addText(tops.map((r,i)=>({text:L(`ركز على: ${r.label}`,`Focus on: ${r.label}`),options:{bullet:true,lineSpacingMultiple:1.4}})),{x:0.6,y:1.35,w:8.8,h:1.3,fontSize:13,valign:'top',align:ar?'right':'left'});
+  s.addImage({data:cimg('bar',d.rows.map(r=>r.label),[{label:L('الإجمالي','Total'),data:d.rows.map(r=>r.vals.reduce((a,c)=>a+c,0)),backgroundColor:'#14285a'}]),x:0.8,y:2.8,w:8.4,h:4.0});foot(s);
+  const {f}=fcData();const fh=f.reduce((a,b)=>a+b,0),fg=v.slice(-3).reduce((a,b)=>a+b,0)/3*f.length;
+  s=pptx.addSlide();const scn={base:'base',best:'bestc',worst:'worst'}[S.fs.scen]||'base';H(s,L(`التوقعات (${t(scn)}): ${fmt(fh)} للفترات القادمة ${fh>=fg?'— اتجاه مطمئن':'— أقل من المسار الحالي'}`,`Forecast (${t(scn)}): ${fmt(fh)} ahead ${fh>=fg?'— reassuring trend':'— below current run-rate'}`));
+  s.addText([{text:L(`طريقة التوقع: ${t(S.fs?S.fs.method:'ma')} · أفق ${S.fs?S.fs.n:6} فترات`,`Method: ${t(S.fs?S.fs.method:'ma')} · horizon ${S.fs?S.fs.n:6}`),options:{bullet:true,lineSpacingMultiple:1.4}},{text:L('قرار مقترح: ابنِ خطة المشتريات والتدفقات على السيناريو الأساسي وراجعها شهرياً.','Suggested action: base purchasing and cash plans on the base scenario, review monthly.'),options:{bullet:true,lineSpacingMultiple:1.4}}],{x:0.6,y:1.35,w:8.8,h:1.3,fontSize:13,valign:'top',align:ar?'right':'left'});
+  s.addImage({data:cimg('line',[...d.periods,...f.map((_,i)=>'F'+(i+1))],[{label:L('الفعلي','Actual'),data:[...v,...f.map(()=>null)],borderColor:'#14285a'},{label:L('التوقع','Forecast'),data:[...v.map((_,i)=>i==v.length-1?v[i]:null),...f],borderColor:'#d4a72c',borderDash:[6,4]}]),x:0.8,y:2.8,w:8.4,h:4.0});foot(s)}
+ if(S.tb){const c=tbCalc();
+  s=pptx.addSlide();H(s,L(`صافي الربح ${fmt(c.ni)} بهامش ${c.rev?((c.ni/c.rev)*100).toFixed(1):0}%`,`Net income ${fmt(c.ni)} at ${c.rev?((c.ni/c.rev)*100).toFixed(1):0}% margin`));
+  s.addText([{text:L(`الإيرادات: ${fmt(c.rev)} · المصروفات: ${fmt(c.opx)}`,`Revenue: ${fmt(c.rev)} · Expenses: ${fmt(c.opx)}`),options:{bullet:true,lineSpacingMultiple:1.4}},{text:L('المصدر: ميزان المراجعة المرفوع في الأداة.','Source: trial balance uploaded in the tool.'),options:{bullet:true,lineSpacingMultiple:1.4}}],{x:0.6,y:1.35,w:8.8,h:2,fontSize:13,valign:'top',align:ar?'right':'left'});foot(s)}
+ s=pptx.addSlide();H(s,L('التواصل','Contact'));s.addImage({data:AHMED_PHOTO,x:4.2,y:1.4,w:1.6,h:1.6});
+ s.addText([{text:'أحمد المُغازي · Ahmed Elmoghazy',options:{bullet:false}},{text:'+966 50 201 4348 · +20 106 242 4524',options:{bullet:false}},{text:'linkedin.com/in/ahmed-elsayed-elmoghazy · facebook.com/share/1E3oSwv586',options:{bullet:false}}],{x:0.6,y:3.3,w:8.8,h:2,fontSize:14,align:'center'});foot(s);
+ const blob=await pptx.write({outputType:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='elite-plan-deck.pptx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)}
 function render(){destroy();const L=S.lang;document.documentElement.dir=T[L].dir;document.documentElement.lang=L;document.title=t('title');
- document.getElementById('app').innerHTML=`<header><div class="brand"><img class="avatar" src="${AHMED_PHOTO}" alt=""><div><h1>${S.lang==='ar'?'النخبة بلان':'Elite Plan'}</h1><div class="owner">${t('by')} أحمد المُغازي · ${t('rights')} ©</div></div></div><div class="row"><button class="btn" id="xf">${t('xf')}</button><button class="btn" id="xall">${t('xall')}</button><button class="btn" id="pdfb">${t('pdf')}</button><button class="btn" id="lg">${t('lang')}</button></div></header><div class="contactbar"><img class="avatar" src="${AHMED_PHOTO}" alt=""><b>${S.lang==='ar'?'أحمد المُغازي':'Ahmed Elmoghazy'}</b><span class="cphones"><a href="tel:+966502014348" dir="ltr">+966 50 201 4348</a><a href="tel:+201062424524" dir="ltr">+20 106 242 4524</a></span><span class="cbtns"><a class="cbtn" href="https://wa.me/966502014348" target="_blank" rel="noopener">WhatsApp 🇸🇦</a><a class="cbtn" href="https://wa.me/201062424524" target="_blank" rel="noopener">WhatsApp 🇪🇬</a><a class="cbtn" href="https://www.linkedin.com/in/ahmed-elsayed-elmoghazy/" target="_blank" rel="noopener">LinkedIn</a><a class="cbtn" href="https://www.facebook.com/share/1E3oSwv586/" target="_blank" rel="noopener">Facebook</a></span></div><nav>${['data','dash','fc','bud','var','tb','bs','dep','loan','tax','fz','std'].map(k=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${k==='fz'?fl('tab'):k==='std'?(S.lang==='ar'?'المعايير':'Standards'):t(k)}</button>`).join('')}</nav><main>${views[S.tab]()}</main><footer class="note"><div class="contact"><img class="avatar" src="${AHMED_PHOTO}" alt=""><div><b>${S.lang==='ar'?'أحمد المُغازي':'Ahmed Elmoghazy'}</b><div class="clinks"><a href="tel:+966502014348" dir="ltr">+966 50 201 4348</a> · <a href="tel:+201062424524" dir="ltr">+20 106 242 4524</a></div><div class="clinks">${S.lang==='ar'?'تابعني':'Follow me'}: <a href="https://www.linkedin.com/in/ahmed-elsayed-elmoghazy/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.facebook.com/share/1E3oSwv586/" target="_blank" rel="noopener">Facebook</a></div></div></div>${t('privacy')} ${t('counter')} ${t('useonly')}</footer>`;
- document.getElementById('xall').onclick=exportAll;document.getElementById('xf').onclick=exportFormulas;document.getElementById('pdfb').onclick=savePDF;document.getElementById('lg').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';render()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;gc('use-'+S.tab);render()});wire();wireExtra()}
+ document.getElementById('app').innerHTML=`<header><div class="brand"><img class="avatar" src="${AHMED_PHOTO}" alt=""><div><h1>${S.lang==='ar'?'النخبة بلان':'Elite Plan'}</h1><div class="owner">${t('by')} أحمد المُغازي · ${t('rights')} ©</div></div></div><div class="row"><button class="btn" id="xf">${t('xf')}</button><button class="btn" id="xall">${t('xall')}</button><button class="btn" id="pdfb">${t('pdf')}</button><button class="btn" id="xppt">${t('xppt')}</button><button class="btn" id="lg">${t('lang')}</button></div></header><div class="contactbar"><img class="avatar" src="${AHMED_PHOTO}" alt=""><b>${S.lang==='ar'?'أحمد المُغازي':'Ahmed Elmoghazy'}</b><span class="cphones"><a href="tel:+966502014348" dir="ltr">+966 50 201 4348</a><a href="tel:+201062424524" dir="ltr">+20 106 242 4524</a></span><span class="cbtns"><a class="cbtn" href="https://wa.me/966502014348" target="_blank" rel="noopener">WhatsApp 🇸🇦</a><a class="cbtn" href="https://wa.me/201062424524" target="_blank" rel="noopener">WhatsApp 🇪🇬</a><a class="cbtn" href="https://www.linkedin.com/in/ahmed-elsayed-elmoghazy/" target="_blank" rel="noopener">LinkedIn</a><a class="cbtn" href="https://www.facebook.com/share/1E3oSwv586/" target="_blank" rel="noopener">Facebook</a></span></div>${stepBar()}<nav>${['data','dash','fc','bud','var','tb','bs','dep','loan','tax','fz','std'].map(k=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${k==='fz'?fl('tab'):k==='std'?(S.lang==='ar'?'المعايير':'Standards'):t(k)}</button>`).join('')}</nav><main><div class="guide">💡 ${t('g_'+S.tab)||''} <span class="note">${t('clicksrc')}</span></div>${views[S.tab]()}</main><footer class="note"><div class="contact"><img class="avatar" src="${AHMED_PHOTO}" alt=""><div><b>${S.lang==='ar'?'أحمد المُغازي':'Ahmed Elmoghazy'}</b><div class="clinks"><a href="tel:+966502014348" dir="ltr">+966 50 201 4348</a> · <a href="tel:+201062424524" dir="ltr">+20 106 242 4524</a></div><div class="clinks">${S.lang==='ar'?'تابعني':'Follow me'}: <a href="https://www.linkedin.com/in/ahmed-elsayed-elmoghazy/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://www.facebook.com/share/1E3oSwv586/" target="_blank" rel="noopener">Facebook</a></div></div></div>${t('privacy')} ${t('counter')} ${t('useonly')}</footer>`;
+ document.getElementById('xall').onclick=exportAll;document.getElementById('xf').onclick=exportFormulas;document.getElementById('pdfb').onclick=savePDF;document.getElementById('xppt').onclick=exportPptx;
+ const si=STEPS.indexOf(S.tab),sp=document.getElementById('sprev'),sn=document.getElementById('snext');if(sp)sp.onclick=()=>{if(si>0){S.tab=STEPS[si-1];gc('use-'+S.tab);render()}};if(sn)sn.onclick=()=>{if(si<STEPS.length-1){S.tab=STEPS[si+1];gc('use-'+S.tab);render()}};
+ const sa=document.getElementById('stadv');if(sa)sa.onclick=()=>{const i=STSEQ.indexOf(S.status.s);S.status.s=STSEQ[(i+1)%STSEQ.length];render()};const stn=document.getElementById('stnote');if(stn)stn.onchange=e=>{S.status.note=e.target.value};
+ document.querySelector('main').onclick=e=>{const el=e.target.closest('[data-src]');if(!el)return;const [tab,item]=el.dataset.src.split('|');S.tab=tab;if(item&&item!=='__all')S.item=item;render();window.scrollTo({top:0,behavior:'smooth'})};document.getElementById('lg').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';render()};document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;gc('use-'+S.tab);render()});wire();wireExtra()}
 render();
